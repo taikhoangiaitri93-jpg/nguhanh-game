@@ -69,18 +69,18 @@ window.renderHud = function (stats) {
     : (s.isBoss ? `Ải ${s.stage} • BOSS` : `Ải ${s.stage} • Đợt ${s.wave}/10`);
 
 
-  const timerEl = document.getElementById('bossTimer');
+    const timerEl = document.getElementById('bossTimer');
   const bossBtn = document.getElementById('bossActionBtn');
   if (s.isBoss || s.mode !== 'stage') {
     timerEl.style.display = 'inline-block';
     timerEl.textContent = `⏱ ${Math.max(0, s.bossTimeLeft).toFixed(1)}s`;
     bossBtn.style.display = s.mode !== 'stage' ? 'inline-block' : 'none';
-    bossBtn.textContent = '↩ Về ải';
+    if (s.mode !== 'stage') bossBtn.textContent = '↩ Về ải';
   } else {
     timerEl.style.display = 'none';
-    bossBtn.style.display = 'inline-block';
-    bossBtn.textContent = `⚔️ Boss (Ải ${Math.max(10, Math.ceil(s.stage / 10) * 10)})`;
+    bossBtn.style.display = 'none';
   }
+
 
 
   const syns = window.getActiveSynergies().map(x => `<span class="syn-tag">✨ ${x.name}</span>`);
