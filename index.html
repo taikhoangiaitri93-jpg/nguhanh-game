@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ngũ Hành Nhàn Rỗi - Mô-đun Hóa</title>
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+<div class="phone-frame">
+  <div class="res-bar" id="resBar"></div>
+
+
+  <div class="subtool-bar" id="subtoolBar">
+    <button class="subtool-btn" type="button" data-sub="quest">📜 Nhiệm vụ</button>
+    <button class="subtool-btn" type="button" data-sub="dungeon">🏰 Phó bản</button>
+    <button class="subtool-btn" type="button" data-sub="arena">⚔️ Đấu trường</button>
+    <button class="subtool-btn" type="button" data-sub="rank">🏆 Xếp hạng</button>
+    <button class="subtool-btn" type="button" data-sub="buff">✨ Buff</button>
+  </div>
+
+
+  <div class="arena" id="arena">
+    <div class="top-arena-bar">
+      <div class="corner-avatar" id="cornerAvatarBtn" title="Cài đặt"></div>
+      <span class="pill" id="stageText">Ải 1 • Đợt 1/10</span>
+      <span class="pill" id="bossTimer" style="display:none; color:#fca5a5;">⏱ 30.0s</span>
+      <button class="boss-btn" id="bossActionBtn" type="button">⚔️ Đánh Boss</button>
+    </div>
+    <div class="synergy-banner" id="synergyBanner"></div>
+
+
+    <div class="fighter" id="petEntity" style="left: 34px; bottom: 104px; display:none;">
+      <div class="pet-box" id="petAvatarBox">🐾</div>
+      <span style="font-size:8.5px; color:#6ee7b7; font-weight:700;" id="petNameLabel"></span>
+    </div>
+
+
+    <div class="fighter" id="playerEntity" style="left: 72px;">
+      <div class="hp-wrap"><div class="hp-fill" id="playerHpBar"></div></div>
+      <div class="pic-box" id="playerAvatarBox"></div>
+      <span style="font-size:10px; margin-top:2px; font-weight:700;" id="playerHpLabel">500/500</span>
+    </div>
+
+
+    <div id="enemiesLayer"></div>
+    <div id="fxLayer"></div>
+  </div>
+
+
+  <div class="loadout-strip" id="loadoutStrip"></div>
+
+
+  <div class="tabs" id="mainTabsBar">
+    <button class="tab-btn active" type="button" data-tab="stats">Chỉ số</button>
+    <button class="tab-btn" type="button" data-tab="skills">Kỹ năng</button>
+    <button class="tab-btn" type="button" data-tab="equip">Trang bị</button>
+    <button class="tab-btn" type="button" data-tab="summon">Triệu hồi</button>
+    <button class="tab-btn" type="button" data-tab="tier">Tăng bậc</button>
+  </div>
+
+
+  <div class="content" id="tabContent"></div>
+</div>
+
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+
+<!-- Thứ tự nạp script bắt buộc -->
+<script src="js/data/stats-config.js"></script>
+<script src="js/data/skills-data.js"></script>
+<script src="js/data/items-data.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/calc-stats.js"></script>
+<script src="js/core/battle.js"></script>
+<script src="js/ui/hud-arena.js"></script>
+<script src="js/ui/tab-stats-tier.js"></script>
+<script src="js/ui/tab-skills.js"></script>
+<script src="js/ui/tab-equip-summon.js"></script>
+<script src="js/ui/subtools.js"></script>
+<script src="js/ui/main.js"></script>
+</body>
+</html>
