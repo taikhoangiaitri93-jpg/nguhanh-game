@@ -1,11 +1,10 @@
-﻿window.spawnEntities = function () {
+window.spawnEntities = function () {
   const s = window.gameState;
   const sc = window.GAME_CONFIG.enemyScaling;
   const lvScale = s.mode === 'stage' ? s.stage : s.stage + 4;
   const baseHp = sc.baseHp * Math.pow(sc.hpGrowth, lvScale - 1);
   const baseAtk = sc.baseAtk * Math.pow(sc.atkGrowth, lvScale - 1);
   s.enemies = [];
-
 
   if (s.isBoss || s.mode !== 'stage') {
     s.bossTimeLeft = sc.bossTimeLimit;
@@ -45,7 +44,6 @@
   window.renderArenaStatic();
 };
 
-
 window.returnToStage = function () {
   const s = window.gameState;
   s.mode = 'stage'; s.isBoss = false; s.dungeonLabel = '';
@@ -53,6 +51,12 @@ window.returnToStage = function () {
   window.spawnEntities();
 };
 
+function levelUpSkillIfReady(st) {
+  while (st.owned && st.lv < 10 && st.battleXp >= st.lv * 100) {
+    st.battleXp -= st.lv * 100;
+    st.lv += 1;
+  }
+}
 
 function gainBattleXp() {
   const s = window.gameState;
@@ -61,10 +65,11 @@ function gainBattleXp() {
     const st = s.skills[sid];
     if (!st || !st.owned || st.lv >= 10) return;
     st.battleXp += 25;
-    if (st.battleXp >= st.lv * 100) {
-      st.battleXp -= st.lv * 100;
-      st.lv += 1;
-      window.spawnDmgText(72, 165, `${window.SKILLS_DATA.skills.find(x => x.id === sid).baseName} Lv.${st.lv}!`, '#38bdf8');
+    const prevLv = st.lv;
+    levelUpSkillIfReady(st);
+    if (st.lv > prevLv) {
+      const skName = window.SKILLS_DATA.skills.find(x => x.id === sid)?.baseName || sid;
+      window.spawnDmgText(72, 165, `${skName} Lv.${st.lv}!`, '#38bdf8');
     }
   });
   const tst = s.talents[s.equippedTalent];
@@ -74,6 +79,38 @@ function gainBattleXp() {
   }
 }
 
+function handleBossDrops(s, enemy) {
+  // 1. Rớt ngẫu nhiên Kỹ năng
+  const allSkills = window.SKILLS_DATA.skills;
+  const pickedSkill = allSkills[Math.floor(Math.random() * allSkills.length)];
+  const skState = s.skills[pickedSkill.id];
+  if (skState) {
+    if (!skState.owned) {
+      skState.owned = true;
+      skState.battleXp += 30;
+      window.spawnDmgText(enemy.x, 95, `Rớt kỹ năng: ${pickedSkill.baseName}!`, '#38bdf8');
+    } else {
+      skState.battleXp += 60;
+      levelUpSkillIfReady(skState);
+      window.spawnDmgText(enemy.x, 95, `+EXP ${pickedSkill.baseName}`, '#38bdf8');
+    }
+  }
+
+  // 2. Rớt ngẫu nhiên Trang bị
+  const slots = window.ITEMS_DATA.equipSlots;
+  const pickedSlot = slots[Math.floor(Math.random() * slots.length)];
+  const roll = Math.random() * 100 + Math.min(35, s.stage * 2);
+  const q = roll > 94 ? 5 : roll > 84 ? 4 : roll > 66 ? 3 : roll > 40 ? 2 : 1;
+  const qName = window.ITEMS_DATA.qualities[q]?.name || 'Linh';
+  s.gearBag.push({
+    uid: 'boss_g_' + Date.now() + '_' + Math.random(),
+    slot: pickedSlot.key,
+    lv: Math.max(1, s.stage),
+    q,
+    star: 0
+  });
+  window.spawnDmgText(enemy.x, 118, `Rớt đồ [${qName}] ${pickedSlot.name}!`, window.ITEMS_DATA.qualities[q]?.color || '#4ade80');
+}
 
 function dealDamageToEnemy(enemy, rawDmg, stats, penBonus, critRateBonus, critDmgBonus, sureCritAboveHp, stunDur, vulnAdd) {
   const s = window.gameState;
@@ -81,16 +118,13 @@ function dealDamageToEnemy(enemy, rawDmg, stats, penBonus, critRateBonus, critDm
   if (vulnAdd) enemy.vuln = Math.max(enemy.vuln, vulnAdd);
   if (stunDur) enemy.stunTimer = Math.max(enemy.stunTimer, stunDur);
 
-
   const effDef = Math.max(0, (s.stage * 2) * (1 - Math.min(0.95, stats.pen + (penBonus || 0))));
   const isCrit = (sureCritAboveHp && (enemy.hp / enemy.maxHp) >= sureCritAboveHp) ||
     (Math.random() < Math.min(1, stats.critRate + (critRateBonus || 0)));
   const finalDmg = Math.max(1, Math.round(rawDmg * (100 / (100 + effDef)) * (isCrit ? (stats.critDmg + (critDmgBonus || 0)) : 1) * (1 + (enemy.vuln || 0))));
   enemy.hp -= finalDmg;
 
-
   window.spawnDmgText(enemy.x, enemy.isBoss ? 140 : (enemy.bottomOffset > 90 ? 130 : 185), (isCrit ? '💥' : '') + finalDmg, isCrit ? '#fde047' : '#fff');
-
 
   if (enemy.hp <= 0) {
     s.killsCount += 1;
@@ -99,12 +133,29 @@ function dealDamageToEnemy(enemy, rawDmg, stats, penBonus, critRateBonus, critDm
     s.gold += Math.max(5, Math.round((enemy.isBoss ? 180 : 12) * Math.pow(1.12, s.stage - 1) * resMult));
     s.exp += Math.max(4, Math.round((enemy.isBoss ? 90 : 8) * Math.pow(1.10, s.stage - 1) * resMult));
     s.ore += (enemy.isBoss ? 18 : (Math.random() < 0.35 ? 3 : 0)) * oreMult;
-    if (enemy.isBoss) { s.skillStone += 1; s.talentStone += 1; }
+
+    if (enemy.isBoss) {
+      s.skillStone += 1;
+      s.talentStone += 1;
+      handleBossDrops(s, enemy);
+      if (s.mode === 'dungeon_hidden') {
+        const locked = window.SKILLS_DATA.skills.filter(sk => !s.skills[sk.id]?.owned);
+        const targetSkill = locked.length ? locked[0] : window.SKILLS_DATA.skills[Math.floor(Math.random() * window.SKILLS_DATA.skills.length)];
+        s.skills[targetSkill.id].owned = true;
+        s.skills[targetSkill.id].battleXp += 80;
+        levelUpSkillIfReady(s.skills[targetSkill.id]);
+      }
+      if (s.mode === 'dungeon_equip') {
+        const slot = window.ITEMS_DATA.equipSlots[Math.floor(Math.random() * window.ITEMS_DATA.equipSlots.length)].key;
+        const q = Math.min(5, Math.floor(s.stage / 6) + 1);
+        s.gearBag.push({ uid: 'g_' + Date.now() + '_' + Math.random(), slot, lv: s.stage, q, star: 0 });
+      }
+    }
+
     while (s.exp >= s.level * 30) { s.exp -= s.level * 30; s.level += 1; }
     window.saveProgress();
   }
 }
-
 
 function castSkill(slotIdx, stats) {
   const s = window.gameState;
@@ -113,20 +164,16 @@ function castSkill(slotIdx, stats) {
   const data = window.getSkillEffectiveData(sid);
   const baseAttack = stats.atk * (1 + (stats.elemAtkBonus[data.def.elem] || 0));
 
-
   const pEl = document.getElementById('playerEntity');
   if (pEl) { pEl.classList.add('lunge-right'); setTimeout(() => pEl.classList.remove('lunge-right'), 140); }
 
-
   if (data.healPct > 0) s.playerHp = Math.min(stats.hp, s.playerHp + Math.round(stats.hp * data.healPct));
   if (data.shieldPct > 0) s.playerShield = Math.min(stats.hp * 0.6, s.playerShield + Math.round(stats.hp * data.shieldPct));
-
 
   const alive = s.enemies.filter(e => e.hp > 0);
   if (!alive.length) return;
   const front = alive[0];
   window.spawnProjectile(92, 210, front.x, front.bottomOffset > 90 ? 155 : 210, window.SKILLS_DATA.elements[data.def.elem].color);
-
 
   for (let h = 0; h < data.hits; h++) {
     const dmg = baseAttack * data.mult;
@@ -141,7 +188,6 @@ function castSkill(slotIdx, stats) {
   gainBattleXp();
 }
 
-
 function applyPlayerDamage(dmg) {
   const s = window.gameState;
   let rem = dmg;
@@ -154,7 +200,6 @@ function applyPlayerDamage(dmg) {
   }
 }
 
-
 let lastTime = performance.now();
 window.gameLoop = function (now) {
   const dt = Math.min(0.1, (now - lastTime) / 1000);
@@ -162,10 +207,8 @@ window.gameLoop = function (now) {
   const s = window.gameState;
   const stats = window.getComputedStats();
 
-
   Object.keys(s.activeBuffs).forEach(k => { if (s.activeBuffs[k] > 0) s.activeBuffs[k] = Math.max(0, s.activeBuffs[k] - dt); });
   s.playerHp = Math.min(stats.hp, s.playerHp + stats.regen * dt);
-
 
   const slots = window.unlockedSkillSlots();
   for (let i = 0; i < 5; i++) {
@@ -175,7 +218,6 @@ window.gameLoop = function (now) {
     s.skillCooldowns[i] += dt;
     if (s.skillCooldowns[i] >= Math.max(0.25, data.def.cd / stats.spd)) { s.skillCooldowns[i] = 0; castSkill(i, stats); }
   }
-
 
   if (s.isBoss || s.mode !== 'stage') {
     s.bossTimeLeft -= dt; s.bossAtkTimer -= dt;
@@ -190,7 +232,6 @@ window.gameLoop = function (now) {
     }
   }
 
-
   s.enemies.forEach(e => {
     if (e.hp <= 0) return;
     if (e.stunTimer > 0) { e.stunTimer -= dt; return; }
@@ -198,16 +239,28 @@ window.gameLoop = function (now) {
     if (e.atkCd <= 0) { e.atkCd = 1.5; applyPlayerDamage(Math.max(1, Math.round(e.atk * (100 / (100 + stats.def))))); }
   });
 
-
   s.enemies = s.enemies.filter(e => e.hp > 0);
   if (s.enemies.length === 0) {
-    if (s.mode !== 'stage') { if (s.mode === 'dungeon_tower') s.stage += 1; window.returnToStage(); }
-    else if (s.isBoss) { s.isBoss = false; s.stage += 1; s.wave = 1; s.playerHp = stats.hp; window.spawnEntities(); }
-    else if (s.wave < window.GAME_CONFIG.enemyScaling.wavesPerStage) { s.wave += 1; window.spawnEntities(); }
-    else { s.wave = 1; s.stage += 1; window.spawnEntities(); }
+    if (s.mode !== 'stage') {
+      if (s.mode === 'dungeon_tower') s.stage += 1;
+      window.returnToStage();
+    } else if (s.isBoss) {
+      s.isBoss = false;
+      s.stage += 1;
+      s.wave = 1;
+      s.playerHp = stats.hp;
+      window.spawnEntities();
+    } else if (s.wave < window.GAME_CONFIG.enemyScaling.wavesPerStage) {
+      s.wave += 1;
+      window.spawnEntities();
+    } else {
+      // Hết đợt quái của ải: tự động bước vào đợt Boss của ải thay vì bắt bấm nút đánh Boss ải 10
+      s.isBoss = true;
+      s.playerHp = stats.hp;
+      window.spawnEntities();
+    }
     window.saveProgress();
   }
-
 
   window.renderHud(stats);
   requestAnimationFrame(window.gameLoop);
