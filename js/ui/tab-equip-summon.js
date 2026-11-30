@@ -39,25 +39,7 @@ window.renderEquipTab = function (box) {
 window.renderSummonTab = function (box) {
   const s = window.gameState;
   const gNeed = s.gearSummonLv * 30;
-  const pNeed = s.petSummonLv * 30;
-
-
-  const petCards = window.ITEMS_DATA.pets.map(p => {
-    const st = s.pets[p.id];
-    const qObj = window.ITEMS_DATA.qualities[st.q || 0];
-    return `<div class="card" style="border-color:${st.owned ? qObj.color : 'var(--border)'};"><div class="row">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div class="item-icon" style="border-color:${qObj.color};">${p.icon}</div>
-        <div>
-          <b>${p.name}</b> <span class="elem-badge ${window.SKILLS_DATA.elements[p.elem].cls}">${window.SKILLS_DATA.elements[p.elem].name}</span>
-          <span class="muted">${st.owned ? `[${qObj.name}] ★${st.star}` : '(Chưa có)'}</span>
-          <div class="muted">Kỹ năng: <b>${p.skillName}</b> — ${p.skillDesc}</div>
-        </div>
-      </div>
-      ${!st.owned ? `<span class="muted">Khóa</span>` : (s.equippedPet === p.id ? `<span style="color:var(--ok); font-size:10.5px; font-weight:700;">Ra trận</span>` : `<button class="btn btn-primary" type="button" data-equip-pet="${p.id}">Mang theo</button>`)}
-    </div></div>`;
-  }).join('');
-
+  const pNeed = s.petSummonLv * 30;
 
   box.innerHTML = `
     <div class="card">
@@ -74,7 +56,78 @@ window.renderSummonTab = function (box) {
       <div class="xp-bar"><div class="xp-fill" style="width:${Math.min(100, (s.petSummonXp/pNeed)*100)}%;"></div></div>
       <div class="muted" style="margin-top:3px;">EXP triệu hồi: ${s.petSummonXp}/${pNeed}</div>
       <button class="btn btn-evo" style="margin-top:7px;" type="button" ${s.gold < 80 ? 'disabled' : ''} id="summonPet1">Triệu hồi Đồng hành (🪙80)</button>
-    </div>
-    ${petCards}
+    </div>
   `;
+};
+
+window.renderCompanionTab = function (box) {
+  const s = window.gameState;
+  const companions = window.ITEMS_DATA.pets || [];
+
+  const cardsHtml = companions.map(comp => {
+    const st = s.pets[comp.id] || { owned: false, lv: 1, q: 0, star: 0 };
+    const qObj = window.ITEMS_DATA.qualities[st.q || 0] || { name: 'Phàm', color: '#94a3b8' };
+    const isEquipped = s.equippedPet === comp.id;
+    const isSelected = s.selectedCompanionId === comp.id;
+    return `
+      <div class="skill-square-card ${!st.owned ? 'locked-skill' : ''} ${isSelected ? 'active-skill' : ''}" data-comp-id="${comp.id}">
+        ${isEquipped ? '<span class="badge" style="position:absolute;top:6px;right:6px;background:#16a34a;color:#fff">Đang mang</span>' : ''}
+        <div class="skill-square-icon" style="color:${qObj.color}">${comp.icon || '🐾'}</div>
+        <div class="skill-square-name">${comp.name}</div>
+        <div class="skill-square-lv">${st.owned ? `[${qObj.name}] ★${st.star}` : 'Chưa có'}</div>
+      </div>
+    `;
+  }).join('');
+
+  const curComp = companions.find(c => c.id === (s.selectedCompanionId || s.equippedPet));
+  const curSt = curComp ? (s.pets[curComp.id] || { owned: false, lv: 1, q: 0, star: 0 }) : null;
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="row between">
+        <div style="font-weight:700">Danh sách Đồng hành</div>
+        <div class="small muted">${s.equippedPet ? 'Đã mang 1 đồng hành' : 'Chưa mang đồng hành'}</div>
+      </div>
+      <div class="companion-grid-square">${cardsHtml}</div>
+      ${curComp ? `
+        <div class="skill-tree-panel">
+          <div class="row between">
+            <div>
+              <div style="font-weight:800">${curComp.icon || '🐾'} ${curComp.name} <span class="small muted">(Lv.${curSt.lv})</span></div>
+              <div class="small muted">${curComp.desc || ''}</div>
+            </div>
+            <button class="btn small ${s.equippedPet === curComp.id ? 'danger' : 'primary'}" id="directEquipCompBtn" ${!curSt.owned ? 'disabled' : ''}>
+              ${s.equippedPet === curComp.id ? 'Tháo' : 'Ra trận'}
+            </button>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  box.querySelectorAll('[data-comp-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      const cid = el.dataset.compId;
+      const st = s.pets[cid] || { owned: false };
+      s.selectedCompanionId = cid;
+      if (st.owned) {
+        s.equippedPet = s.equippedPet === cid ? null : cid;
+        window.saveProgress();
+        if (typeof window.renderArenaStatic === 'function') window.renderArenaStatic();
+      }
+      window.renderCompanionTab(box);
+    });
+  });
+
+  const directBtn = box.querySelector('#directEquipCompBtn');
+  if (directBtn && curComp) {
+    directBtn.addEventListener('click', () => {
+      const st = s.pets[curComp.id] || { owned: false };
+      if (!st.owned) return;
+      s.equippedPet = s.equippedPet === curComp.id ? null : curComp.id;
+      window.saveProgress();
+      if (typeof window.renderArenaStatic === 'function') window.renderArenaStatic();
+      window.renderCompanionTab(box);
+    });
+  }
 };
