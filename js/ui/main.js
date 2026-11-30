@@ -14,10 +14,10 @@
 
 
   document.getElementById('cornerAvatarBtn').addEventListener('click', window.openSettingsModal);
-  document.getElementById('bossActionBtn').addEventListener('click', () => {
+    document.getElementById('bossActionBtn').addEventListener('click', () => {
     if (s.mode !== 'stage') window.returnToStage();
-    else if (!s.isBoss) { s.isBoss = true; s.playerHp = window.getComputedStats().hp; window.spawnEntities(); }
   });
+
 
 
   document.getElementById('subtoolBar').addEventListener('click', e => {
