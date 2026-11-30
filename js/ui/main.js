@@ -8,6 +8,7 @@
     if (s.mainTab === 'stats') window.renderStatsTab(box);
     else if (s.mainTab === 'skills') window.renderSkillsTab(box);
     else if (s.mainTab === 'equip') window.renderEquipTab(box);
+    else if (s.mainTab === 'companion') window.renderCompanionTab(box);
     else if (s.mainTab === 'summon') window.renderSummonTab(box);
     else if (s.mainTab === 'tier') window.renderTierTab(box);
   }
