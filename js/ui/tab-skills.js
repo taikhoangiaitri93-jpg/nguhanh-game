@@ -485,6 +485,7 @@ window.renderSkillsTab = function (box) {
 
   box.querySelectorAll('[data-replace-slot]').forEach(btn => {
     btn.addEventListener('click', () => {
+      window.GameSound?.click();
       const slotIdx = Number(btn.dataset.replaceSlot);
       const newId = btn.dataset.newSkill;
       replaceEquippedAt(slotIdx, newId);
