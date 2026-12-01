@@ -124,6 +124,8 @@ function dealDamageToEnemy(enemy, rawDmg, stats, penBonus, critRateBonus, critDm
     (Math.random() < Math.min(1, stats.critRate + (critRateBonus || 0)));
   const finalDmg = Math.max(1, Math.round(rawDmg * (100 / (100 + effDef)) * (isCrit ? (stats.critDmg + (critDmgBonus || 0)) : 1) * (1 + (enemy.vuln || 0))));
   enemy.hp -= finalDmg;
+const targetEl = document.querySelector(`[data-enemy-id="${enemy.id}"]`);
+window.GameVisuals?.flashEntity(targetEl, 'hit-flash', 140);
   window.GameSound?.hit(Boolean(isCrit));
 
 
@@ -197,6 +199,8 @@ function applyPlayerDamage(dmg) {
   let rem = dmg;
   if (s.playerShield > 0) { const abs = Math.min(s.playerShield, rem); s.playerShield -= abs; rem -= abs; }
   s.playerHp -= rem;
+const pEl = document.getElementById('playerEntity');
+window.GameVisuals?.flashEntity(pEl, 'hurt-flash', 160);
 window.GameSound?.hurt();
   if (s.playerHp <= 0) {
     s.playerHp = window.getComputedStats().hp; s.playerShield = 0;
