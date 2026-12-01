@@ -577,3 +577,15 @@
 }
 
 
+.hit-flash {
+  filter: brightness(1.75) drop-shadow(0 0 8px rgba(255, 255, 255, 0.75));
+}
+
+.hurt-flash {
+  filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.85));
+}
+
+.boss .pic-box {
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.5);
+}
+
