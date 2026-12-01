@@ -471,13 +471,19 @@ window.renderSkillsTab = function (box) {
       const br = btn.dataset.evoBranch;
       const targetTier = Number(btn.dataset.evoTargetTier);
 
+            let evolved = false;
       if (targetTier === 1 && store.lv >= tree.a1ReqLv) {
         store.evoBranch = br;
         store.evoTier = Math.max(store.evoTier || 0, 1);
+        evolved = true;
       } else if (targetTier === 2 && store.evoBranch === br && (store.evoTier || 0) >= 1 && store.lv >= tree.a2ReqLv) {
         store.evoTier = 2;
+        evolved = true;
       }
 
+      if (evolved) {
+        window.GameSound?.evolve();
+      }
       window.saveProgress();
       window.renderSkillsTab(box);
     });
