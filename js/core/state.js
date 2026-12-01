@@ -62,7 +62,7 @@ window.saveProgress = function () {
       skills: s.skills, equippedSkills: s.equippedSkills,
       talents: s.talents, equippedTalent: s.equippedTalent,
       activeBuffs: s.activeBuffs, killsCount: s.killsCount, summonCount: s.summonCount,
-      claimedQuests: s.claimedQuests, customPics: s.customPics, autoSave: s.autoSave
+      claimedQuests: s.claimedQuests, customPics: s.customPics, autoSave: s.autoSave, soundEnabled: s.soundEnabled
     }));
   } catch (e) {}
 };
