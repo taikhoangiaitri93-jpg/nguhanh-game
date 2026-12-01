@@ -123,6 +123,8 @@ function dealDamageToEnemy(enemy, rawDmg, stats, penBonus, critRateBonus, critDm
     (Math.random() < Math.min(1, stats.critRate + (critRateBonus || 0)));
   const finalDmg = Math.max(1, Math.round(rawDmg * (100 / (100 + effDef)) * (isCrit ? (stats.critDmg + (critDmgBonus || 0)) : 1) * (1 + (enemy.vuln || 0))));
   enemy.hp -= finalDmg;
+  window.GameSound?.hit(Boolean(isCrit));
+
 
   window.spawnDmgText(enemy.x, enemy.isBoss ? 140 : (enemy.bottomOffset > 90 ? 130 : 185), (isCrit ? '💥' : '') + finalDmg, isCrit ? '#fde047' : '#fff');
 
