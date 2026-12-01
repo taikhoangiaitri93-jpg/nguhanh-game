@@ -110,6 +110,7 @@ function handleBossDrops(s, enemy) {
     star: 0
   });
   window.spawnDmgText(enemy.x, 118, `Rớt đồ [${qName}] ${pickedSlot.name}!`, window.ITEMS_DATA.qualities[q]?.color || '#4ade80');
+  window.GameSound?.bossDrop();
 }
 
 function dealDamageToEnemy(enemy, rawDmg, stats, penBonus, critRateBonus, critDmgBonus, sureCritAboveHp, stunDur, vulnAdd) {
