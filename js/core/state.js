@@ -37,7 +37,7 @@ petCdTimer: 0, petSummonXp: 0, petSummonLv: 1,
   skills: {}, equippedSkills: ['hoa_cau', null, null, null, null], skillCooldowns: [0, 0, 0, 0, 0],
   talents: {}, equippedTalent: 't_hoa_1',
   activeBuffs: {}, killsCount: 0, summonCount: 0, claimedQuests: {},
-  customPics: { player: '', mob: '', boss: '' }, autoSave: true,
+  customPics: { player: '', mob: '', boss: '' }, autoSave: true,  soundEnabled: true,
   playerHp: 500, playerShield: 0, enemies: [], bossAtkTimer: 5,
   mainTab: 'stats', skillSubTab: 'active', elemFilter: 'all', subtoolView: null, questSubTab: 'daily'
 };
