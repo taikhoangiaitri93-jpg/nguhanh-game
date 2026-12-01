@@ -197,6 +197,7 @@ function applyPlayerDamage(dmg) {
   let rem = dmg;
   if (s.playerShield > 0) { const abs = Math.min(s.playerShield, rem); s.playerShield -= abs; rem -= abs; }
   s.playerHp -= rem;
+window.GameSound?.hurt();
   if (s.playerHp <= 0) {
     s.playerHp = window.getComputedStats().hp; s.playerShield = 0;
     if (s.mode !== 'stage') window.returnToStage();
