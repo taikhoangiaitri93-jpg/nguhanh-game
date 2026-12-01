@@ -165,6 +165,7 @@ function castSkill(slotIdx, stats) {
   const sid = s.equippedSkills[slotIdx];
   if (!sid) return;
   const data = window.getSkillEffectiveData(sid);
+window.GameSound?.skillCast(data?.def?.elem);
   const baseAttack = stats.atk * (1 + (stats.elemAtkBonus[data.def.elem] || 0));
 
   const pEl = document.getElementById('playerEntity');
