@@ -496,7 +496,7 @@ window.renderSkillsTab = function (box) {
 
   const cancelReplaceBtn = box.querySelector('#cancelReplaceBtn');
   if (cancelReplaceBtn) {
-    cancelReplaceBtn.addEventListener('click', () => {
+    cancelReplaceBtn.addEventListener('click', () => { window.GameSound?.click();
       s.pendingReplaceSkillId = null;
       window.renderSkillsTab(box);
     });
